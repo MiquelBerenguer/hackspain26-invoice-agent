@@ -14,8 +14,6 @@ trace of why. Alberto only sees the cases that need human judgement, already gro
   their trace, rule proposals with their backtest.
 - **Append-only ledger**: no row is ever updated, so every decision can be replayed and audited.
 
-*The rest of this README is the team's working notes, in Spanish.*
-
 ---
 
 ## Pipeline de decisión de pago
