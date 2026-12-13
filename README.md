@@ -1,4 +1,24 @@
-# Alberto · pipeline de decisión de pago
+# Alberto · an AI agent that decides which invoices to pay
+
+**Built in one weekend at HackSpain '26, one of Spain's most selective hackathons
+(about 1–5 % of applicants accepted), by a team of four. Maisa track.**
+
+The challenge: Alberto runs accounts payable for a company with 500 invoices, a messy supplier Excel and an ERP
+bridge from 2009. Our system reads every invoice and decides **PAY**, **DON'T PAY** or **ESCALATE**, with a full
+trace of why. Alberto only sees the cases that need human judgement, already grouped and investigated.
+
+- **Ingestion pipeline**: deterministic extraction first, an LLM only where the PDF needs it, then validation
+  against the supplier master and purchase orders.
+- **Rules engine**: explicit, versioned payment rules, each change backtested against past decisions.
+- **Agent desk**: a chat workspace where answers are live objects: pattern cards with actions, case files with
+  their trace, rule proposals with their backtest.
+- **Append-only ledger**: no row is ever updated, so every decision can be replayed and audited.
+
+*The rest of this README is the team's working notes, in Spanish.*
+
+---
+
+## Pipeline de decisión de pago
 
 Track Maisa, HackSpain '26. Decide `PAGAR` / `NO_PAGAR` / `ESCALAR` sobre las
 facturas de La Caja, con traza completa de cada decisión.
