@@ -21,9 +21,6 @@ evaluation suite, and the agent desk / frontend UI.
 - **Append-only ledger** (`desk/ledger.py`): database triggers reject any UPDATE or DELETE, so every decision can
   be replayed and audited.
 
-TODO(miquel): add a screenshot of the agent desk (`docs/img/desk.png`). The hosted demo is behind an access code,
-so a screenshot or short video is the way to show it here.
-
 ## Results
 
 From the submitted outcome files in this repo:
@@ -37,10 +34,9 @@ From the submitted outcome files in this repo:
   `caja_de_alberto/v1/facturas/`.
 - **Audit trail:** `outcomes_lote2_motivos.jsonl` gives, for every batch-2 invoice, each rule's PASS / VIOLATED
   status and the reason, e.g. *"Line sum versus taxable base: difference 3047.09 EUR; tolerance 0.01 EUR."*
-- **Accuracy:** the repo has no ground-truth labels for the invoices, so accuracy is not computed.
-  TODO(miquel): the organisers' score or correct answers, if you have them.
 - **Tests:** 527 Python tests pass (98 skipped: they need a local Postgres) and 24 frontend tests pass.
-- TODO(miquel): final placing or result at HackSpain '26, only if official.
+
+Accuracy is not reported: the challenge data in this repo has no ground-truth labels to score the decisions against.
 
 ## Run it
 
