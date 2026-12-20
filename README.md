@@ -1,20 +1,70 @@
 # Alberto · an AI agent that decides which invoices to pay
 
-**Built in one weekend at HackSpain '26, one of Spain's most selective hackathons
-(about 1–5 % of applicants accepted), by a team of four. Maisa track.**
+**HackSpain '26, Maisa track. Team project by four people, built in one weekend.** This repository is my fork of
+the team repo [lszefner/hackspain](https://github.com/lszefner/hackspain); the code is the team's shared work.
 
 The challenge: Alberto runs accounts payable for a company with 500 invoices, a messy supplier Excel and an ERP
-bridge from 2009. Our system reads every invoice and decides **PAY**, **DON'T PAY** or **ESCALATE**, with a full
-trace of why. Alberto only sees the cases that need human judgement, already grouped and investigated.
+bridge from 2009. The system reads every invoice and decides **PAY**, **DON'T PAY** or **ESCALATE**, with a trace
+of the rules behind each decision. Alberto only sees the cases that need human judgement.
 
-- **Ingestion pipeline**: deterministic extraction first, an LLM only where the PDF needs it, then validation
-  against the supplier master and purchase orders.
-- **Rules engine**: explicit, versioned payment rules, each change backtested against past decisions.
-- **Agent desk**: a chat workspace where answers are live objects: pattern cards with actions, case files with
-  their trace, rule proposals with their backtest.
-- **Append-only ledger**: no row is ever updated, so every decision can be replayed and audited.
+**My role:** I built the rule-ingestion pipeline (rule classification with JEV, with a DeepSeek fallback) and its
+evaluation suite, and the agent desk / frontend UI.
+
+## Architecture
+
+- **Ingestion** (`ingestion/`): deterministic PDF extraction first, an LLM only where the PDF needs it, then
+  validation against the supplier master and purchase orders.
+- **Rules engine** (`rules_ingestion/`): payment rules found in Alberto's free-text policy and source files,
+  compiled into one versioned ruleset; each decision is a deterministic function of that ruleset.
+- **Agent desk** (`desk/`, `frontend/`): a chat workspace where answers are live objects: pattern cards with
+  actions, case files with their trace, rule proposals.
+- **Append-only ledger** (`desk/ledger.py`): database triggers reject any UPDATE or DELETE, so every decision can
+  be replayed and audited.
+
+TODO(miquel): add a screenshot of the agent desk (`docs/img/desk.png`). The hosted demo is behind an access code,
+so a screenshot or short video is the way to show it here.
+
+## Results
+
+From the submitted outcome files in this repo:
+
+| Batch | File | Invoices | PAY | DON'T PAY | ESCALATE |
+|---|---|---:|---:|---:|---:|
+| Batch 1 | `outcomes.jsonl` | 500 | 261 | 9 | 230 |
+| Batch 2 | `outcomes_lote2.jsonl` | 40 | 13 | 0 | 27 |
+
+- **Amount blocked:** the 9 DON'T PAY invoices of batch 1 total **€16,159.92**, as printed on the invoice PDFs in
+  `caja_de_alberto/v1/facturas/`.
+- **Audit trail:** `outcomes_lote2_motivos.jsonl` gives, for every batch-2 invoice, each rule's PASS / VIOLATED
+  status and the reason, e.g. *"Line sum versus taxable base: difference 3047.09 EUR; tolerance 0.01 EUR."*
+- **Accuracy:** the repo has no ground-truth labels for the invoices, so accuracy is not computed.
+  TODO(miquel): the organisers' score or correct answers, if you have them.
+- **Tests:** 527 Python tests pass (98 skipped: they need a local Postgres) and 24 frontend tests pass.
+- TODO(miquel): final placing or result at HackSpain '26, only if official.
+
+## Run it
+
+```bash
+uv sync --locked --extra worker --extra backend
+make caja                      # seed the live data copy from the latest snapshot
+make erp                       # terminal 1: the 2009 ERP bridge
+uv run --locked --extra worker --extra backend python -m backend.server   # terminal 2: engine API
+```
+
+The full engine needs Supabase and provider credentials set as environment variables (see the Spanish notes below).
+
+## Tests
+
+```bash
+uv run --locked --extra worker --extra backend python -m pytest -q tests
+cd frontend && npm ci && node --import tsx --test tests/*.test.ts tests/*.test.tsx
+```
 
 ---
+
+# Internal setup notes (Spanish)
+
+The team's original setup notes, kept as written.
 
 ## Pipeline de decisión de pago
 
